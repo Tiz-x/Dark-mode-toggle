@@ -1,0 +1,294 @@
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap');
+  
+:root {
+    --bg: #f0ece3;
+    --bg2: #e4dfd3;
+    --surface: #ffffff;
+    --text: #1a1612;
+    --text-muted: #7a7168;
+    --accent: #c8562a;
+    --accent2: #e8a020;
+    --toggle-bg: #ddd8ce;
+    --toggle-shadow: rgba(0,0,0,0.15);
+    --glow: rgba(200,86,42,0.2);
+    --star: transparent;
+    --transition: 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    --transition-slow: 1s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0d0d14;
+    --bg2: #12121c;
+    --surface: #1a1a28;
+    --text: #e8e4f0;
+    --text-muted: #6e6a80;
+    --accent: #7c6af5;
+    --accent2: #c084fc;
+    --toggle-bg: #1e1e30;
+    --toggle-shadow: rgba(124,106,245,0.3);
+    --glow: rgba(124,106,245,0.25);
+    --star: #c084fc;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    transition: background var(--transition-slow), color var(--transition-slow);
+    overflow: hidden;
+  }
+
+  /* Ambient background blobs */
+  .ambient {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    transition: all 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .blob-1 {
+    width: 500px; height: 500px;
+    top: -100px; left: -100px;
+    background: var(--accent);
+  }
+  .blob-2 {
+    width: 400px; height: 400px;
+    bottom: -80px; right: -80px;
+    background: var(--accent2);
+  }
+  .blob-3 {
+    width: 300px; height: 300px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--accent);
+    opacity: 0.12;
+    transition: all 1.5s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* Stars layer (dark only) */
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  [data-theme="dark"] .stars { opacity: 1; }
+  .star-dot {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    opacity: var(--op, 0.6);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--op, 0.6); transform: scale(1); }
+    50% { opacity: 0.1; transform: scale(0.5); }
+  }
+
+  /* Main layout */
+  .scene {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 100vh; gap: 48px;
+  }
+
+  /* Label */
+  .label {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-style: italic;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    transition: color var(--transition-slow);
+    user-select: none;
+  }
+  .label span {
+    color: var(--accent);
+    transition: color var(--transition-slow);
+  }
+
+  /* Toggle wrapper */
+  .toggle-wrap {
+    display: flex; align-items: center; gap: 20px;
+    cursor: pointer;
+  }
+
+  /* The pill */
+  .toggle-pill {
+    position: relative;
+    width: 120px; height: 60px;
+    background: var(--toggle-bg);
+    border-radius: 30px;
+    box-shadow:
+      0 0 0 1.5px color-mix(in srgb, var(--accent) 20%, transparent),
+      0 8px 32px var(--toggle-shadow),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+    transition:
+      background var(--transition-slow),
+      box-shadow var(--transition-slow);
+    cursor: pointer;
+    outline: none;
+    border: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .toggle-pill:focus-visible {
+    box-shadow:
+      0 0 0 3px var(--accent),
+      0 8px 32px var(--toggle-shadow);
+  }
+
+  /* Knob */
+  .knob {
+    position: absolute;
+    top: 6px; left: 6px;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    transition: transform var(--transition), background var(--transition-slow), box-shadow var(--transition-slow);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  [data-theme="dark"] .knob {
+    transform: translateX(60px);
+    background: var(--accent);
+    box-shadow: 0 0 20px var(--glow), 0 4px 16px rgba(0,0,0,0.4);
+  }
+
+  /* SVG icon inside knob */
+  .icon-svg {
+    width: 28px; height: 28px;
+    overflow: visible;
+  }
+
+  /* Sun rays */
+  .ray {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: opacity 0.4s ease, stroke var(--transition-slow);
+    transform-origin: 14px 14px;
+  }
+  [data-theme="dark"] .ray { opacity: 0; }
+
+  /* Sun/moon core */
+  .core {
+    fill: var(--accent);
+    transition: fill var(--transition-slow), d 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  [data-theme="dark"] .core { fill: #fff; }
+
+  /* Moon crater */
+  .crater {
+    fill: var(--accent);
+    opacity: 0;
+    transition: opacity 0.5s ease 0.2s, fill var(--transition-slow);
+  }
+  [data-theme="dark"] .crater { opacity: 0.4; }
+
+  /* Glow ring behind pill */
+  .glow-ring {
+    position: absolute;
+    inset: -8px;
+    border-radius: 38px;
+    background: var(--glow);
+    filter: blur(12px);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .toggle-pill:hover .glow-ring,
+  .toggle-pill:focus-visible .glow-ring { opacity: 1; }
+
+  /* Track sparkles */
+  .sparkle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--accent2);
+    opacity: 0;
+    transform: scale(0);
+    transition: background var(--transition-slow);
+  }
+  [data-theme="dark"] .sparkle { background: var(--accent2); }
+
+  /* Mode status text */
+  .status {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color var(--transition-slow);
+    width: 80px;
+  }
+  .status.right { text-align: left; }
+  .status.left { text-align: right; }
+
+  /* Info cards */
+  .cards {
+    display: flex; gap: 16px;
+    margin-top: 8px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    transition: background var(--transition-slow), border-color var(--transition-slow), color var(--transition-slow), transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: default;
+    width: 120px;
+    text-align: center;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px var(--toggle-shadow); }
+  .card strong {
+    display: block;
+    font-size: 1.1rem;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    color: var(--accent);
+    margin-bottom: 4px;
+    letter-spacing: 0;
+    transition: color var(--transition-slow);
+  }
+
+  /* Ripple */
+  @keyframes ripple {
+    0% { transform: scale(0); opacity: 0.7; }
+    100% { transform: scale(4); opacity: 0; }
+  }
+  .ripple-el {
+    position: absolute;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0);
+  }
+
+  /* Sparkle burst animation */
+  @keyframes sparkle-burst {
+    0%   { transform: translate(0,0) scale(0); opacity: 0.9; }
+    60%  { opacity: 0.8; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0.3); opacity: 0; }
+  }
+
+  /* Ray spin animation */
+  @keyframes ray-appear {
+    from { opacity: 0; transform: rotate(var(--r)) translateX(0px) scale(0.5); }
+    to   { opacity: 1; transform: rotate(var(--r)) translateX(0px) scale(1); }
+  }
